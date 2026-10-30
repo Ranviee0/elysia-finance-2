@@ -38,7 +38,10 @@ export const UserRelations = t.Object(
         {
           id: t.Integer(),
           name: t.String(),
-          categoryType: t.String(),
+          categoryType: t.String({
+            description: `Empty until categories are actually classified — the 46 rows that predate
+this field have no meaningful value to backfill with.`,
+          }),
           color: t.String(),
           userId: t.Integer(),
         },

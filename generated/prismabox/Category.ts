@@ -8,7 +8,10 @@ export const CategoryPlain = t.Object(
   {
     id: t.Integer(),
     name: t.String(),
-    categoryType: t.String(),
+    categoryType: t.String({
+      description: `Empty until categories are actually classified — the 46 rows that predate
+this field have no meaningful value to backfill with.`,
+    }),
     color: t.String(),
     userId: t.Integer(),
   },
@@ -55,14 +58,28 @@ export const CategoryRelations = t.Object(
 );
 
 export const CategoryPlainInputCreate = t.Object(
-  { name: t.String(), categoryType: t.String(), color: t.String() },
+  {
+    name: t.String(),
+    categoryType: t.Optional(
+      t.String({
+        description: `Empty until categories are actually classified — the 46 rows that predate
+this field have no meaningful value to backfill with.`,
+      }),
+    ),
+    color: t.String(),
+  },
   { additionalProperties: false },
 );
 
 export const CategoryPlainInputUpdate = t.Object(
   {
     name: t.Optional(t.String()),
-    categoryType: t.Optional(t.String()),
+    categoryType: t.Optional(
+      t.String({
+        description: `Empty until categories are actually classified — the 46 rows that predate
+this field have no meaningful value to backfill with.`,
+      }),
+    ),
     color: t.Optional(t.String()),
   },
   { additionalProperties: false },
@@ -155,7 +172,10 @@ export const CategoryWhere = t.Partial(
           OR: t.Array(Self, { additionalProperties: false }),
           id: t.Integer(),
           name: t.String(),
-          categoryType: t.String(),
+          categoryType: t.String({
+            description: `Empty until categories are actually classified — the 46 rows that predate
+this field have no meaningful value to backfill with.`,
+          }),
           color: t.String(),
           userId: t.Integer(),
         },
@@ -213,7 +233,10 @@ export const CategoryWhereUnique = t.Recursive(
             {
               id: t.Integer(),
               name: t.String(),
-              categoryType: t.String(),
+              categoryType: t.String({
+                description: `Empty until categories are actually classified — the 46 rows that predate
+this field have no meaningful value to backfill with.`,
+              }),
               color: t.String(),
               userId: t.Integer(),
             },

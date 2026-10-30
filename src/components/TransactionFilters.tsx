@@ -4,12 +4,14 @@ import { Html } from "@elysia/html";
    inputs themselves stay in sync with what is being shown. */
 const applyFilters = "htmx.trigger(this.form, 'change')";
 
-const setToday =
+/* Whole days ending today: daysBack = 0 is just today, 6 is the last 7. */
+const setRange = (daysBack: number) =>
   "const p = (n) => String(n).padStart(2, '0');" +
-  "const d = new Date();" +
-  "const day = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());" +
-  "this.form.from.value = day + 'T00:00';" +
-  "this.form.until.value = day + 'T23:59';" +
+  "const fmt = (d) => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());" +
+  "const today = new Date();" +
+  `const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ${daysBack});` +
+  "this.form.from.value = fmt(start) + 'T00:00';" +
+  "this.form.until.value = fmt(today) + 'T23:59';" +
   applyFilters;
 
 const clearFilters =
@@ -34,8 +36,11 @@ export const TransactionFilters = ({ from, until }: { from: string; until: strin
       <input type="datetime-local" name="until" value={until} class="input input-sm w-full" />
     </fieldset>
     <div class="join">
-      <button type="button" class="btn btn-sm join-item" onclick={setToday}>
+      <button type="button" class="btn btn-sm join-item" onclick={setRange(0)}>
         Today
+      </button>
+      <button type="button" class="btn btn-sm join-item" onclick={setRange(6)}>
+        Last 7 days
       </button>
       <button type="button" class="btn btn-sm join-item" onclick={clearFilters}>
         All time

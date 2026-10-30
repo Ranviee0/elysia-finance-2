@@ -20,8 +20,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export const toLocalInput = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
-const startOfToday = () => {
+/* Midnight at the start of the 7-day window that ends today. */
+const startOfLast7Days = () => {
   const date = new Date();
+  date.setDate(date.getDate() - 6);
   date.setHours(0, 0, 0, 0);
   return toLocalInput(date);
 };
@@ -32,10 +34,10 @@ const endOfToday = () => {
   return toLocalInput(date);
 };
 
-/* An absent param means "first visit" and gets today's range; an empty
+/* An absent param means "first visit" and gets the last 7 days; an empty
    one means the user cleared that bound on purpose, so it stays empty. */
 const resolveRange = (query: { from?: string; until?: string }) => ({
-  from: query.from ?? startOfToday(),
+  from: query.from ?? startOfLast7Days(),
   until: query.until ?? endOfToday(),
 });
 
