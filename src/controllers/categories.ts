@@ -22,8 +22,8 @@ export const categoryController = new Elysia({ prefix: "/categories" })
         const categories = await prisma.category.findMany({ where: { userId: user.id } });
 
         const csv = toCsv(
-            ["id", "name", "color"],
-            categories.map((category) => [category.id, category.name, category.color]),
+            ["id", "name", "color", "categoryType"],
+            categories.map((category) => [category.id, category.name, category.color, category.categoryType]),
         );
 
         return csvResponse(stampedFilename("categories"), csv);

@@ -4,7 +4,7 @@ import { CsvParseError, parseCsv } from "@/csv";
 /* Both files must match what the export writes, column for column. Anything
    else is rejected before a single row is read, because a shifted column would
    otherwise import silently wrong data. */
-export const CATEGORY_HEADERS = ["id", "name", "color"] as const;
+export const CATEGORY_HEADERS = ["id", "name", "color", "categoryType"] as const;
 export const TRANSACTION_HEADERS = [
     "id",
     "type",
@@ -34,7 +34,7 @@ export type ImportResult =
    the import aborts. */
 const MAX_REPORTED_ERRORS = 50;
 
-type ParsedCategory = { fileId: number; name: string; color: string };
+type ParsedCategory = { fileId: number; name: string; color: string, categoryType: string};
 
 type ParsedTransaction = {
     type: TransactionType;
@@ -74,7 +74,7 @@ const readCategories = (csv: string, errors: string[]): ParsedCategory[] => {
             return;
         }
 
-        const [rawId, name, color] = row as [string, string, string];
+        const [rawId, name, color, categoryType] = row as [string, string, string, string];
 
         if (!isInteger(rawId)) {
             errors.push(`${where}: id "${rawId}" is not a whole number.`);
@@ -101,7 +101,7 @@ const readCategories = (csv: string, errors: string[]): ParsedCategory[] => {
 
         seenIds.add(fileId);
         seenNames.add(name);
-        categories.push({ fileId, name, color });
+        categories.push({ fileId, name, color, categoryType });
     });
 
     return categories;
@@ -276,7 +276,7 @@ export const importCsv = async (
             const created = await tx.category.create({
                 /* The CSV format predates categoryType and carries no column
                    for it, so imported rows land unclassified like the rest. */
-                data: { name: category.name, color: category.color, categoryType: "", userId },
+                data: { name: category.name, color: category.color, categoryType: category.categoryType, userId },
             });
             idByFileId.set(category.fileId, created.id);
         }
